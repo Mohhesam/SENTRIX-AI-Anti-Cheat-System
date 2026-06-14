@@ -1,0 +1,11 @@
+.vs/
+**/bin/
+**/obj/
+
+*.exe
+*.dll
+*.pdb
+*.cache
+*.log
+*.user
+*.sqlite
