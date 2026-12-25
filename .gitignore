@@ -1,11 +1,24 @@
-.vs/
-**/bin/
-**/obj/
+node_modules/
+.next/
+next-env.d.ts
+*.tsbuildinfo
 
-*.exe
-*.dll
-*.pdb
-*.cache
-*.log
+.env
+.env.local
+
+bin/
+obj/
+.vs/
+packages/
 *.user
-*.sqlite
+AppSettings.local.config
+
+__pycache__/
+.venv/
+.pytest_cache/
+
+# Game files, recordings and player data stay out of the repo
+Game/
+ffmpeg/
+*.mp4
+*.exe

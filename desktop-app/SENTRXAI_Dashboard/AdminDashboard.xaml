@@ -1,0 +1,192 @@
+<Window x:Class="SENTRXAI_Dashboard.AdminDashboard"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="SENTRXAI Admin Dashboard"
+        Height="900" Width="1500"
+        WindowStartupLocation="CenterScreen"
+        Background="#090D13">
+
+	<Window.Resources>
+		<SolidColorBrush x:Key="Bg" Color="#090D13"/>
+		<SolidColorBrush x:Key="Panel" Color="#11161E"/>
+		<SolidColorBrush x:Key="Panel2" Color="#0C1016"/>
+		<SolidColorBrush x:Key="Border" Color="#173A34"/>
+		<SolidColorBrush x:Key="Green" Color="#00FF8A"/>
+		<SolidColorBrush x:Key="Red" Color="#FF4D57"/>
+		<SolidColorBrush x:Key="Yellow" Color="#FFB000"/>
+		<SolidColorBrush x:Key="Muted" Color="#7D8490"/>
+
+		<Style x:Key="TopButton" TargetType="Button">
+			<Setter Property="Height" Value="42"/>
+			<Setter Property="Padding" Value="22,0"/>
+			<Setter Property="FontSize" Value="15"/>
+			<Setter Property="Cursor" Value="Hand"/>
+			<Setter Property="BorderThickness" Value="1"/>
+			<Setter Property="Template">
+				<Setter.Value>
+					<ControlTemplate TargetType="Button">
+						<Border Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                CornerRadius="7">
+							<ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+						</Border>
+					</ControlTemplate>
+				</Setter.Value>
+			</Setter>
+		</Style>
+
+		<Style x:Key="TabButton" TargetType="Button" BasedOn="{StaticResource TopButton}">
+			<Setter Property="Background" Value="#0D1218"/>
+			<Setter Property="BorderBrush" Value="#173A34"/>
+			<Setter Property="Foreground" Value="#A4A9B3"/>
+			<Setter Property="Height" Value="48"/>
+			<Setter Property="Padding" Value="26,0"/>
+		</Style>
+
+		<Style x:Key="Card" TargetType="Border">
+			<Setter Property="Background" Value="#0D1117"/>
+			<Setter Property="BorderBrush" Value="#12382F"/>
+			<Setter Property="BorderThickness" Value="1"/>
+			<Setter Property="CornerRadius" Value="8"/>
+			<Setter Property="Padding" Value="16"/>
+			<Setter Property="Margin" Value="0,0,10,0"/>
+		</Style>
+	</Window.Resources>
+
+	<Grid Background="{StaticResource Bg}">
+		<Grid.RowDefinitions>
+			<RowDefinition Height="62"/>
+			<RowDefinition Height="62"/>
+			<RowDefinition Height="*"/>
+		</Grid.RowDefinitions>
+
+		<!-- TOP BAR -->
+		<Border Grid.Row="0" Background="#131820" BorderBrush="#10251F" BorderThickness="0,0,0,1">
+			<Grid Margin="26,0">
+				<TextBlock Text="SENTRXAI"
+                           Foreground="{StaticResource Green}"
+                           FontSize="22"
+                           FontWeight="Bold"
+                           VerticalAlignment="Center"/>
+
+				<StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+					<Button Content="Refresh" Style="{StaticResource TopButton}"
+                            Background="{StaticResource Green}" Foreground="#00140B" BorderBrush="#00D875"
+                            Click="Refresh_Click" Margin="0,0,10,0"/>
+					<Button Content="Logout" Style="{StaticResource TopButton}"
+                            Background="#151920" Foreground="{StaticResource Red}" BorderBrush="#4B1F28"
+                            Click="Logout_Click"/>
+				</StackPanel>
+			</Grid>
+		</Border>
+
+		<!-- TABS -->
+		<Border Grid.Row="1" Background="#11161E" BorderBrush="#1C232E" BorderThickness="0,0,0,1">
+			<Grid Margin="26,0">
+				<TextBlock Text="Admin"
+                           Foreground="{StaticResource Green}"
+                           FontSize="18"
+                           FontWeight="Bold"
+                           VerticalAlignment="Center"/>
+			</Grid>
+		</Border>
+
+		<ScrollViewer Grid.Row="2" VerticalScrollBarVisibility="Auto" Background="#090D13">
+			<StackPanel Margin="26,20,26,26">
+
+				<!-- FILTERS -->
+				<StackPanel Orientation="Horizontal" Margin="0,0,0,18">
+					<TextBox x:Name="SearchBox"
+                             Width="235" Height="40"
+                             Text="" ToolTip="Search player" TextChanged="SearchBox_TextChanged"
+                             Padding="14,0"
+                             FontSize="15"
+                             Background="#0D1117"
+                             Foreground="#9CA3AF"
+                             BorderBrush="#12382F"
+                             VerticalContentAlignment="Center"/>
+
+					<ComboBox x:Name="StatusFilter" SelectionChanged="StatusFilter_SelectionChanged" Width="135" Height="40" Margin="10,0,0,0"
+                              SelectedIndex="0"
+                              Background="#0D1117"
+                              Foreground="#9CA3AF"
+                              BorderBrush="#2A3038">
+						<ComboBoxItem Content="All players" Tag="all"/>
+						<ComboBoxItem Content="Suspicious" Tag="suspicious"/>
+						<ComboBoxItem Content="Warning" Tag="warning"/>
+						<ComboBoxItem Content="Clean" Tag="clean"/>
+						<ComboBoxItem Content="Not checked" Tag="not checked"/>
+					</ComboBox>
+				</StackPanel>
+
+				<!-- STATS -->
+				<UniformGrid Columns="5" Margin="0,0,0,18">
+					<Border Style="{StaticResource Card}">
+						<StackPanel>
+							<TextBlock Text="Total players" Foreground="{StaticResource Muted}" FontSize="14"/>
+							<TextBlock x:Name="TotalPlayersText" Text="--" Foreground="White" FontSize="27" Margin="0,4,0,0"/>
+						</StackPanel>
+					</Border>
+					<Border Style="{StaticResource Card}">
+						<StackPanel>
+							<TextBlock Text="Total matches" Foreground="{StaticResource Muted}" FontSize="14"/>
+							<TextBlock x:Name="TotalMatchesText" Text="--" Foreground="White" FontSize="27" Margin="0,4,0,0"/>
+						</StackPanel>
+					</Border>
+					<Border Style="{StaticResource Card}">
+						<StackPanel>
+							<TextBlock Text="Suspicious" Foreground="{StaticResource Muted}" FontSize="14"/>
+							<TextBlock x:Name="SuspiciousText" Text="--" Foreground="{StaticResource Red}" FontSize="27" Margin="0,4,0,0"/>
+						</StackPanel>
+					</Border>
+					<Border Style="{StaticResource Card}">
+						<StackPanel>
+							<TextBlock Text="Clean players" Foreground="{StaticResource Muted}" FontSize="14"/>
+							<TextBlock x:Name="CleanText" Text="--" Foreground="{StaticResource Green}" FontSize="27" Margin="0,4,0,0"/>
+						</StackPanel>
+					</Border>
+					<Border Style="{StaticResource Card}" Margin="0">
+						<StackPanel>
+							<TextBlock Text="Avg KD ratio" Foreground="{StaticResource Muted}" FontSize="14"/>
+							<TextBlock x:Name="AverageKdText" Text="--" Foreground="White" FontSize="27" Margin="0,4,0,0"/>
+						</StackPanel>
+					</Border>
+				</UniformGrid>
+
+				<Border Background="#11161E" BorderBrush="#202733" BorderThickness="1" CornerRadius="9" Padding="20">
+					<StackPanel>
+						<TextBlock Text="PLAYERS BY RISK" Foreground="{StaticResource Green}" FontWeight="Bold"/>
+						<TextBlock x:Name="MessageText" Foreground="{StaticResource Muted}" FontSize="13" Margin="0,8,0,0"/>
+
+						<ItemsControl x:Name="PlayerList" Margin="0,8,0,0">
+							<ItemsControl.ItemTemplate>
+								<DataTemplate>
+									<Grid Margin="0,0,0,14">
+										<Grid.ColumnDefinitions>
+											<ColumnDefinition Width="52"/>
+											<ColumnDefinition Width="300"/>
+											<ColumnDefinition Width="*"/>
+											<ColumnDefinition Width="170"/>
+											<ColumnDefinition Width="110"/>
+										</Grid.ColumnDefinitions>
+										<Border Width="42" Height="42" CornerRadius="21" Background="#1A212B" HorizontalAlignment="Left">
+											<TextBlock Text="{Binding Initials}" Foreground="{Binding StatusColor}" FontWeight="Bold" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+										</Border>
+										<StackPanel Grid.Column="1" VerticalAlignment="Center">
+											<TextBlock Text="{Binding Player}" Foreground="White" FontWeight="Bold" FontSize="14"/>
+											<TextBlock Text="{Binding StatsText}" Foreground="{StaticResource Muted}" FontSize="13"/>
+										</StackPanel>
+										<ProgressBar Grid.Column="2" Height="6" Minimum="0" Maximum="100" Value="{Binding Risk, Mode=OneWay}" Foreground="{Binding StatusColor}" Background="#20252D" BorderThickness="0" VerticalAlignment="Center"/>
+										<TextBlock Grid.Column="3" Text="{Binding RiskText}" Foreground="White" FontSize="13" Margin="16,0,0,0" VerticalAlignment="Center"/>
+										<TextBlock Grid.Column="4" Text="{Binding Status}" Foreground="{Binding StatusColor}" FontSize="13" HorizontalAlignment="Right" VerticalAlignment="Center"/>
+									</Grid>
+								</DataTemplate>
+							</ItemsControl.ItemTemplate>
+						</ItemsControl>
+					</StackPanel>
+				</Border>
+			</StackPanel>
+		</ScrollViewer>
+	</Grid>
+</Window>

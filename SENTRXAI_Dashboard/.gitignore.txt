@@ -1,9 +1,0 @@
-bin/Debug/Game/data/
-bin/Debug/Game/videos/
-bin/Debug/Game/clips/
-bin/Debug/ffmpeg/
-.vs/
-obj/
-*.exe.Config
-*.user
-*.pdb

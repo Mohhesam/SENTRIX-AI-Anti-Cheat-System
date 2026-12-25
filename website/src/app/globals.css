@@ -1,0 +1,31 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  body {
+    @apply min-h-screen bg-page text-ink antialiased;
+    font-family: 'Segoe UI', system-ui, sans-serif;
+  }
+}
+
+@layer components {
+  .button {
+    @apply rounded-md border border-line px-4 py-2 text-sm font-medium hover:border-clean disabled:opacity-50;
+  }
+  .button-main {
+    @apply rounded-md bg-clean px-4 py-2 text-sm font-semibold text-black hover:brightness-110 disabled:opacity-50;
+  }
+  .input {
+    @apply w-full rounded-md border border-line bg-page px-3 py-2 text-sm focus:border-clean focus:outline-none;
+  }
+  .panel {
+    @apply rounded-lg border border-line bg-panel;
+  }
+  th {
+    @apply px-4 py-3 text-left text-xs font-medium text-muted;
+  }
+  td {
+    @apply border-t border-line px-4 py-3 text-sm;
+  }
+}
