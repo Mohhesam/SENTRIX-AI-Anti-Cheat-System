@@ -2,10 +2,12 @@
 import { useState } from 'react'
 import { Player, statusColor } from '@/lib/players'
 
+export type Mark = 'needsReview' | 'flagged' | 'banned'
+
 interface Props {
   players: Player[]
   // Only admins get these. The database rules also refuse them for anyone else.
-  onMark?: (player: Player, mark: 'flagged' | 'banned') => void
+  onMark?: (player: Player, mark: Mark) => void
 }
 
 export default function PlayerTable({ players, onMark }: Props) {
@@ -14,7 +16,9 @@ export default function PlayerTable({ players, onMark }: Props) {
 
   const rows = players
     .filter(p => p.name.toLowerCase().includes(search.trim().toLowerCase()))
-    .sort((a, b) => (isAdmin ? (b.risk ?? -1) - (a.risk ?? -1) : b.kills - a.kills))
+    .sort((a, b) => (isAdmin
+      ? Number(b.needsReview) - Number(a.needsReview) || (b.risk ?? -1) - (a.risk ?? -1)
+      : b.kills - a.kills))
 
   return (
     <div className="panel">
@@ -42,8 +46,9 @@ export default function PlayerTable({ players, onMark }: Props) {
                 {onMark && (
                   <>
                     <td>{p.risk === null ? '--' : `${p.risk}%`}</td>
-                    <td className={statusColor[p.status]}>{p.status}</td>
+                    <td className={statusColor[p.status]}>{p.status}{p.needsReview && ', needs review'}</td>
                     <td className="space-x-2 whitespace-nowrap">
+                      {p.needsReview && <button className="button" onClick={() => onMark(p, 'needsReview')}>Mark reviewed</button>}
                       <button className="button" onClick={() => onMark(p, 'flagged')}>{p.flagged ? 'Unflag' : 'Flag'}</button>
                       <button className="button" onClick={() => onMark(p, 'banned')}>{p.banned ? 'Unban' : 'Ban'}</button>
                     </td>

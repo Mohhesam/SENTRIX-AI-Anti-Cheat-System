@@ -5,7 +5,7 @@ import { onValue, ref, set } from 'firebase/database'
 import { auth, db } from '@/lib/firebase'
 import { Player, toPlayer } from '@/lib/players'
 import MyStats from './MyStats'
-import PlayerTable from './PlayerTable'
+import PlayerTable, { Mark } from './PlayerTable'
 
 export default function Dashboard({ user }: { user: User }) {
   const [isAdmin, setIsAdmin] = useState(false)
@@ -25,9 +25,9 @@ export default function Dashboard({ user }: { user: User }) {
     return () => { stopRole(); stopPlayers() }
   }, [user.uid])
 
-  async function mark(player: Player, key: 'flagged' | 'banned') {
+  async function mark(player: Player, key: Mark) {
     const next = !player[key]
-    const action = { flagged: next ? 'Flag' : 'Unflag', banned: next ? 'Ban' : 'Unban' }[key]
+    const action = { needsReview: 'Clear the review mark for', flagged: next ? 'Flag' : 'Unflag', banned: next ? 'Ban' : 'Unban' }[key]
     if (!db || !confirm(`${action} ${player.name}?`)) return
     try {
       setError('')

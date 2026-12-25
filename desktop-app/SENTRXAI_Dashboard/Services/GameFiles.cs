@@ -92,6 +92,24 @@ namespace SENTRXAI_Dashboard.Services
                 .ToList();
         }
 
+        /// <summary>Kill/death ratio of each of the last matches, oldest first.</summary>
+        public List<double> ReadKdPerMatch(int count)
+        {
+            List<string[]> events = ReadRows(eventsPath, 6);
+            List<string[]> matches = ReadRows(matchesPath, 9);
+
+            return matches
+                .Skip(Math.Max(0, matches.Count - count))
+                .Select(match =>
+                {
+                    List<string[]> own = events.Where(e => e[1] == match[0]).ToList();
+                    int kills = Count(own, "kill");
+                    int deaths = Count(own, "death");
+                    return deaths > 0 ? (double)kills / deaths : kills;
+                })
+                .ToList();
+        }
+
         public List<KillEvent> ReadKills()
         {
             return ReadRows(eventsPath, 6)

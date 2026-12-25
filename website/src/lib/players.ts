@@ -13,6 +13,8 @@ export interface Player {
   // Share of the last session's time windows that the model flagged. Null before the first check.
   risk: number | null
   status: Status
+  // Set by the desktop app after three suspicious sessions in a row. An admin clears it.
+  needsReview: boolean
   flagged: boolean
   banned: boolean
 }
@@ -32,6 +34,7 @@ export function toPlayer(uid: string, value: any): Player {
     lastUpdated: stats.lastUpdated ?? null,
     risk: risk?.score ?? null,
     status: risk?.status ?? 'not checked',
+    needsReview: value?.needsReview === true,
     flagged: value?.flagged === true,
     banned: value?.banned === true,
   }

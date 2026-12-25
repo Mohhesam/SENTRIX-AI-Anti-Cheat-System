@@ -185,6 +185,10 @@
 								</Border>
 							</StackPanel>
 							<StackPanel Orientation="Horizontal" Margin="0,6,0,0">
+								<Border x:Name="RankBadge" Background="#0D1320" BorderBrush="#5A7A9A" BorderThickness="1"
+                                        CornerRadius="4" Padding="8,2" Margin="0,0,8,0">
+									<TextBlock x:Name="RankText" Text="UNRANKED" Foreground="#5A7A9A" FontSize="12" FontWeight="Bold"/>
+								</Border>
 								<Border Background="#0D1320" CornerRadius="4" Padding="8,3">
 									<TextBlock Text="ASSAULT CUBE" Foreground="#5A7A9A" FontSize="12"/>
 								</Border>
@@ -281,6 +285,31 @@
 					</Border>
 
 				</UniformGrid>
+
+				<!-- K/D GRAPH -->
+				<Border Background="#0A0F17" BorderBrush="#00FF8825"
+                        BorderThickness="1" CornerRadius="14"
+                        Padding="20" Margin="0,0,0,16">
+					<StackPanel>
+						<DockPanel Margin="0,0,0,12">
+							<TextBlock x:Name="GraphScaleText" DockPanel.Dock="Right" Foreground="#5A7A9A"
+                                       FontSize="12" VerticalAlignment="Center"/>
+							<Border Width="4" Background="#00FF88" CornerRadius="2" Margin="0,0,10,0"/>
+							<TextBlock Text="K/D PER MATCH" Foreground="White"
+                                       FontSize="14" FontWeight="Bold" VerticalAlignment="Center"/>
+							<TextBlock Text="  Last 20" Foreground="#5A7A9A"
+                                       FontSize="12" VerticalAlignment="Center"/>
+						</DockPanel>
+						<Border Background="#070B10" CornerRadius="8" Height="160">
+							<Grid>
+								<Canvas x:Name="GraphCanvas" SizeChanged="GraphCanvas_SizeChanged"/>
+								<TextBlock x:Name="GraphMessage" Text="Play two matches to see your graph."
+                                           Foreground="#5A7A9A" FontSize="13"
+                                           HorizontalAlignment="Center" VerticalAlignment="Center"/>
+							</Grid>
+						</Border>
+					</StackPanel>
+				</Border>
 
 				<!-- MATCH HISTORY -->
 				<Border Background="#0A0F17" BorderBrush="#00FF8825"

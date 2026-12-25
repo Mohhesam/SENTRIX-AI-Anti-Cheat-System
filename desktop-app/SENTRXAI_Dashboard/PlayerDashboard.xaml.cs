@@ -1,5 +1,7 @@
 using System;
+using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using System.Net.Http;
 using System.Threading.Tasks;
 using System.Windows;
@@ -8,12 +10,16 @@ using System.Windows.Media;
 using System.Windows.Threading;
 using Newtonsoft.Json.Linq;
 using SENTRXAI_Dashboard.Services;
+using Ellipse = System.Windows.Shapes.Ellipse;
+using Polyline = System.Windows.Shapes.Polyline;
 
 namespace SENTRXAI_Dashboard
 {
     public partial class PlayerDashboard : Window
     {
         private const double BarWidth = 120;
+        private const int GraphMatches = 20;
+        private const int SessionsBeforeReview = 3;
 
         private readonly UserSession user = App.CurrentUser;
         private readonly string playerPath;
@@ -23,6 +29,8 @@ namespace SENTRXAI_Dashboard
         private bool isRefreshing;
         private int uploadedKills = -1;
         private int uploadedDeaths = -1;
+        private int suspiciousStreak;
+        private List<double> kdPerMatch = new List<double>();
 
         public PlayerDashboard()
         {
@@ -63,7 +71,11 @@ namespace SENTRXAI_Dashboard
                     ShowStats(stats);
                 }
                 if (saved["risk"] != null)
-                    ShowRisk(saved["risk"].ToObject<RiskResult>(), null);
+                {
+                    RiskResult risk = saved["risk"].ToObject<RiskResult>();
+                    suspiciousStreak = risk.SuspiciousStreak;
+                    ShowRisk(risk, null);
+                }
             }
             catch (Exception ex) when (IsConnectionError(ex))
             {
@@ -79,6 +91,8 @@ namespace SENTRXAI_Dashboard
             {
                 PlayerStats stats = files.ReadStats();
                 MatchHistoryList.ItemsSource = files.ReadLastMatches(5);
+                kdPerMatch = files.ReadKdPerMatch(GraphMatches);
+                DrawKdGraph();
 
                 // No local matches means the player is on another computer. Keep the saved stats.
                 if (stats.Matches == 0) return;
@@ -146,8 +160,14 @@ namespace SENTRXAI_Dashboard
             }
 
             ShowRisk(result, null);
+            suspiciousStreak = result.Status == "suspicious" ? suspiciousStreak + 1 : 0;
+            bool needsReview = suspiciousStreak >= SessionsBeforeReview;
+            if (needsReview) suspiciousStreak = 0;
+            result.SuspiciousStreak = suspiciousStreak;
             try
             {
+                // An admin decides what happens next. The app never bans anyone by itself.
+                if (needsReview) await App.Firebase.PutAsync(playerPath + "/needsReview", true);
                 await App.Firebase.PutAsync(playerPath + "/risk", result);
             }
             catch (Exception ex) when (IsConnectionError(ex))
@@ -173,12 +193,62 @@ namespace SENTRXAI_Dashboard
             KdText.Text = stats.Kd.ToString("0.00");
             HsText.Text = stats.HsRatio.ToString("0") + "%";
             FavWeaponText.Text = stats.FavWeapon ?? "-";
+            ShowRank(stats.Kd);
 
             SetBar(KdBar, stats.Kd, 3);
             SetBar(HsBar, stats.HsRatio, 50);
             SetBar(KillsBar, stats.Kills, 50);
             SetBar(DeathsBar, stats.Deaths, 50);
             SetBar(HeadshotsBar, stats.Headshots, 50);
+        }
+
+        private void ShowRank(double kd)
+        {
+            PlayerRank rank = PlayerRank.For(kd);
+            RankText.Text = rank.Name;
+            RankText.Foreground = rank.Color;
+            RankBadge.BorderBrush = rank.Color;
+        }
+
+        private void GraphCanvas_SizeChanged(object sender, SizeChangedEventArgs e)
+        {
+            DrawKdGraph();
+        }
+
+        private void DrawKdGraph()
+        {
+            const double margin = 16;
+            double width = GraphCanvas.ActualWidth - 2 * margin;
+            double height = GraphCanvas.ActualHeight - 2 * margin;
+
+            GraphCanvas.Children.Clear();
+            bool enough = kdPerMatch.Count >= 2;
+            GraphMessage.Visibility = enough ? Visibility.Collapsed : Visibility.Visible;
+            GraphScaleText.Text = "";
+            if (!enough || width <= 0 || height <= 0) return;
+
+            double highest = Math.Max(kdPerMatch.Max(), 1);
+            GraphScaleText.Text = "Highest " + highest.ToString("0.00");
+
+            var line = new Polyline { Stroke = StatusColors.For("clean"), StrokeThickness = 2 };
+            for (int i = 0; i < kdPerMatch.Count; i++)
+            {
+                double x = margin + width * i / (kdPerMatch.Count - 1);
+                double y = margin + height * (1 - kdPerMatch[i] / highest);
+                line.Points.Add(new Point(x, y));
+
+                var dot = new Ellipse
+                {
+                    Width = 8,
+                    Height = 8,
+                    Fill = StatusColors.For("clean"),
+                    ToolTip = "K/D " + kdPerMatch[i].ToString("0.00")
+                };
+                Canvas.SetLeft(dot, x - 4);
+                Canvas.SetTop(dot, y - 4);
+                GraphCanvas.Children.Add(dot);
+            }
+            GraphCanvas.Children.Insert(0, line);
         }
 
         private static void SetBar(Border bar, double value, double full)

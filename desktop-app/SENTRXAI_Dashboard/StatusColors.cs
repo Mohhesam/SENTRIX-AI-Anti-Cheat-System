@@ -20,7 +20,7 @@ namespace SENTRXAI_Dashboard
             }
         }
 
-        private static Brush Create(string color)
+        internal static Brush Create(string color)
         {
             var brush = (Brush)new BrushConverter().ConvertFromString(color);
             brush.Freeze();

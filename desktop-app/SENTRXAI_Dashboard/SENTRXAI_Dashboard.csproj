@@ -76,6 +76,7 @@
     <Compile Include="SignupWindow.xaml.cs" />
     <Compile Include="AdminDashboard.xaml.cs" />
     <Compile Include="PlayerDashboard.xaml.cs" />
+    <Compile Include="PlayerRank.cs" />
     <Compile Include="StatusColors.cs" />
     <Compile Include="Services\FirebaseClient.cs" />
     <Compile Include="Services\GameFiles.cs" />

@@ -18,6 +18,7 @@ namespace SENTRXAI_Dashboard
         public string Status { get; set; }
         public double Risk { get; set; }
         public string RiskText { get; set; }
+        public bool NeedsReview { get; set; }
         public string StatsText { get; set; }
         public int Matches { get; set; }
         public double Kd { get; set; }
@@ -56,6 +57,7 @@ namespace SENTRXAI_Dashboard
         {
             PlayerStats stats = player["stats"] == null ? new PlayerStats() : player["stats"].ToObject<PlayerStats>();
             RiskResult risk = player["risk"] == null ? null : player["risk"].ToObject<RiskResult>();
+            bool needsReview = (bool?)player["needsReview"] == true;
             string name = string.IsNullOrEmpty(stats.PlayerName) ? "Unknown" : stats.PlayerName;
 
             return new PlayerRow
@@ -64,7 +66,10 @@ namespace SENTRXAI_Dashboard
                 Initials = name.Substring(0, Math.Min(2, name.Length)).ToUpperInvariant(),
                 Status = risk == null ? "not checked" : risk.Status,
                 Risk = risk == null ? 0 : risk.Score,
-                RiskText = risk == null ? "No risk result yet" : "Risk " + risk.Score.ToString("0.#") + "%",
+                RiskText = needsReview ? "Needs review"
+                    : risk == null ? "No risk result yet"
+                    : "Risk " + risk.Score.ToString("0.#") + "%",
+                NeedsReview = needsReview,
                 StatsText = stats.Kills + " kills, " + stats.Deaths + " deaths, K/D " + stats.Kd.ToString("0.00"),
                 Matches = stats.Matches,
                 Kd = stats.Kd
@@ -91,8 +96,9 @@ namespace SENTRXAI_Dashboard
 
             List<PlayerRow> rows = players
                 .Where(p => p.Player.IndexOf(search, StringComparison.OrdinalIgnoreCase) >= 0)
-                .Where(p => status == "all" || p.Status == status)
-                .OrderByDescending(p => p.Risk)
+                .Where(p => status == "all" || (status == "needs review" ? p.NeedsReview : p.Status == status))
+                .OrderByDescending(p => p.NeedsReview)
+                .ThenByDescending(p => p.Risk)
                 .ToList();
 
             PlayerList.ItemsSource = rows;

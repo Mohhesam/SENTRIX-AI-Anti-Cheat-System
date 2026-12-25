@@ -113,6 +113,7 @@
                               Foreground="#9CA3AF"
                               BorderBrush="#2A3038">
 						<ComboBoxItem Content="All players" Tag="all"/>
+						<ComboBoxItem Content="Needs review" Tag="needs review"/>
 						<ComboBoxItem Content="Suspicious" Tag="suspicious"/>
 						<ComboBoxItem Content="Warning" Tag="warning"/>
 						<ComboBoxItem Content="Clean" Tag="clean"/>

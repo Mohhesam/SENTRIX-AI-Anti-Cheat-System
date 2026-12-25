@@ -16,6 +16,8 @@ namespace SENTRXAI_Dashboard.Services
         [JsonProperty("windows")] public int Windows { get; set; }
         [JsonProperty("flaggedWindows")] public int FlaggedWindows { get; set; }
         [JsonProperty("checkedAt")] public string CheckedAt { get; set; }
+        // Suspicious sessions in a row, counted by the app.
+        [JsonProperty("suspiciousStreak")] public int SuspiciousStreak { get; set; }
     }
 
     /// <summary>Sends one game session to the model API and returns its risk.</summary>
