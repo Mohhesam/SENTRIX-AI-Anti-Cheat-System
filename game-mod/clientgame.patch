@@ -1,0 +1,33 @@
+diff --git a/source/src/clientgame.cpp b/source/src/clientgame.cpp
+index 686e30d..82f3ca6 100644
+--- a/source/src/clientgame.cpp
++++ b/source/src/clientgame.cpp
+@@ -660,8 +660,12 @@ void resetsleep(bool force)
+ 
+ COMMANDF(resetsleeps, "", (void) { resetsleep(true); });
+ 
++#include "sentrix.h"
++
+ void updateworld(int curtime, int lastmillis)        // main game update loop
+ {
++    sentrix::sample(lastmillis);
++
+     // process command sleeps
+     sleepssemaphore->wait();
+     loopv(sleeps)
+@@ -939,6 +943,7 @@ void dokill(playerent *pl, playerent *act, bool gib, int gun)
+ {
+     if(pl->state!=CS_ALIVE || intermission) return;
+ 
++    sentrix::kill(pl, act, gib, gun);
+     exechook(HOOK_SP, "onKill", "%d %d %d %d", act->clientnum, pl->clientnum, gun, gib ? 1 : 0);
+ 
+     const char *pname = pl == player1 ? "you" : colorname(pl);
+@@ -1155,6 +1160,7 @@ VARP(showmodedescriptions, 0, 1, 1);
+ 
+ void startmap(const char *name, bool reset, bool norespawn)   // called just after a map load
+ {
++    sentrix::finishmatch();
+     player1->type = ENT_PLAYER; // intermission VP requires ENT_CAMERA
+     extern bool canceldownloads;
+     canceldownloads = false;
